@@ -1,3 +1,4 @@
+
 name: RENXITERZ CLEAN EDITION APK BUILDER
 
 on:
@@ -10,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: renxiterz-apk-${{ github.ref }}
+  group: renxiterz-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,24 +31,27 @@ jobs:
           cache: gradle
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android Licenses
-        run: yes | sdkmanager --licenses || true
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: platform-tools
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon clean assembleDebug
+      - name: Grant Gradle Permission
+        run: chmod +x gradlew
 
-      - name: Upload APK Artifact
+      - name: Build RENXITERZ APK
+        run: ./gradlew --no-daemon clean assembleDebug
+
+      - name: Upload RENXITERZ APK
         uses: actions/upload-artifact@v4
         with:
-          name: RENXITERZ-CLEAN-EDITION-APK
+          name: RENXITERZ-CLEAN-EDITION
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+          
           
